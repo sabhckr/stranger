@@ -28,8 +28,9 @@
   (≤50 lines as seen by the reporter). One report per reporter per pair (duplicates update, never double-count).
 - **Block**: persisted in Postgres, mirrored into Redis, enforced inside the matchmaking script in both
   directions. The blocked party only sees "Stranger has disconnected".
-- **Automatic ban**: `REPORT_AUTOBAN_THRESHOLD` (3) distinct reporters within `REPORT_AUTOBAN_WINDOW_HOURS`
-  (24) → `AUTOBAN_DURATION_HOURS` (24) ban on the hashed client id. Every connected session of that
+- **Automatic ban**: `REPORT_AUTOBAN_THRESHOLD` (3) distinct reporters (counted once per browser identity
+  and once per network address, so one person with several identities counts once) within
+  `REPORT_AUTOBAN_WINDOW_HOURS` (24) → `AUTOBAN_DURATION_HOURS` (24) ban on the hashed client id. Every connected session of that
   client is told `banned` and disconnected on all nodes; the partner sees "removed by moderation".
 - **Manual moderation**: `/admin` console (token) lists open reports with transcripts; actions: ban 24 h,
   ban permanently, dismiss, revoke ban. Admin API: `GET/POST /api/admin/reports…`, `GET/POST/DELETE /api/admin/bans…`

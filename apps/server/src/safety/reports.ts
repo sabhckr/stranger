@@ -54,9 +54,18 @@ export class ReportService {
     return { id: row.id, isNew: row.is_new };
   }
 
+  /**
+   * Independent reporters of `reportedHash` within the window. Reporter ids are client-generated,
+   * so one person can present any number of them; a reporter only counts once per distinct
+   * identity *and* per distinct network address (stable IP hash).
+   */
   async distinctReportersWithin(reportedHash: string, windowHours: number): Promise<number> {
     const res = await this.pool.query<{ n: string }>(
-      `SELECT count(DISTINCT reporter_hash)::text AS n FROM reports
+      `SELECT LEAST(
+                count(DISTINCT reporter_hash),
+                count(DISTINCT COALESCE(reporter_ip_hash, reporter_hash))
+              )::text AS n
+         FROM reports
         WHERE reported_hash = $1 AND created_at > now() - ($2::int * interval '1 hour')`,
       [reportedHash, windowHours],
     );
