@@ -64,10 +64,10 @@ export class TestClient {
 
   static connect(
     port: number,
-    opts: { origin?: string; clientId?: string } = {},
+    opts: { origin?: string; clientId?: string; headers?: Record<string, string> } = {},
   ): Promise<TestClient> {
     const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, {
-      headers: opts.origin ? { origin: opts.origin } : {},
+      headers: { ...opts.headers, ...(opts.origin ? { origin: opts.origin } : {}) },
     });
     return new Promise((resolve, reject) => {
       ws.once('open', () => resolve(new TestClient(ws, opts.clientId ?? randomUUID())));

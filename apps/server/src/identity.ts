@@ -46,16 +46,26 @@ export function mintTurnCredentials(
   return { username, credential, ttl: ttlSeconds, expiresAt };
 }
 
-/** Extract the client IP honouring X-Forwarded-For only when the server sits behind a trusted proxy. */
+/**
+ * Extract the client IP. X-Forwarded-For is honoured only behind trusted proxies, and only the
+ * entries those proxies appended are trusted: proxies append to the header, so everything to the
+ * left of the last `trustedHops` entries was supplied by the client and can be forged.
+ * `trustedHops` is the number of proxies in front of the server (1 for a single nginx/LB).
+ */
 export function clientIpFrom(
   headers: Record<string, string | string[] | undefined>,
   socketAddress: string | undefined,
   trustProxy: boolean,
+  trustedHops = 1,
 ): string {
-  if (trustProxy) {
+  if (trustProxy && trustedHops > 0) {
     const xff = headers['x-forwarded-for'];
-    const first = (Array.isArray(xff) ? xff[0] : xff)?.split(',')[0]?.trim();
-    if (first) return first;
+    const entries = (Array.isArray(xff) ? xff.join(',') : (xff ?? ''))
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const client = entries[Math.max(0, entries.length - trustedHops)];
+    if (client) return client;
   }
   return socketAddress ?? '0.0.0.0';
 }
