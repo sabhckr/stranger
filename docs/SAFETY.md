@@ -40,14 +40,14 @@
 
 ## Data model and retention
 
-| Data                          | Stored?                                                                      | Where / how long                                               |
-| ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Messages, audio, video        | **No**                                                                       | relayed only; media is peer-to-peer (TURN cannot decrypt SRTP) |
-| Client id                     | hashed (HMAC-SHA256, `IDENTITY_SECRET`)                                      | in reports/blocks/bans                                         |
-| IP address                    | daily-rotating hash in Redis (≤24 h); stable hash only inside IP ban records | —                                                              |
-| Interests                     | Redis while waiting                                                          | removed on match/cancel/disconnect (1 h TTL safety net)        |
-| Reports + transcript excerpts | Postgres                                                                     | purged after `REPORT_RETENTION_DAYS` (90)                      |
-| Logs                          | stdout JSON                                                                  | no message content, hashed ids truncated                       |
+| Data                          | Stored?                                                                                                 | Where / how long                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Messages, audio, video        | **No**                                                                                                  | relayed only; media is peer-to-peer (TURN cannot decrypt SRTP) |
+| Client id                     | hashed (HMAC-SHA256, `IDENTITY_SECRET`)                                                                 | in reports/blocks/bans                                         |
+| IP address                    | daily-rotating hash in Redis (≤24 h); stable hash in IP ban records and with each report the user files | —                                                              |
+| Interests                     | Redis while waiting                                                                                     | removed on match/cancel/disconnect (1 h TTL safety net)        |
+| Reports + transcript excerpts | Postgres                                                                                                | purged after `REPORT_RETENTION_DAYS` (90)                      |
+| Logs                          | stdout JSON                                                                                             | no message content, hashed ids truncated                       |
 
 ## Known limitations (honest list)
 

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { App } from '../src/app.js';
+import { hashIpStable } from '../src/identity.js';
+import { baseTestEnv } from './env.js';
 import { TestClient, resetState, startTestApp } from './helpers.js';
 
 /**
@@ -54,6 +56,12 @@ describe('automatic ban needs independent reporters', () => {
     await victim.expectNo('banned', 800);
     const reports = await app.pool.query('SELECT count(*)::int AS n FROM reports');
     expect(reports.rows[0].n).toBe(3); // every report is still kept for moderators
+    // Each report keeps the reporter's stable (non-rotating) address hash; the privacy policy
+    // must say so (it used to claim a stable hash exists only inside ban records).
+    const ipHashes = await app.pool.query('SELECT DISTINCT reporter_ip_hash FROM reports');
+    expect(ipHashes.rows).toEqual([
+      { reporter_ip_hash: hashIpStable('198.51.100.7', baseTestEnv.IDENTITY_SECRET!) },
+    ]);
     const bans = await app.pool.query('SELECT count(*)::int AS n FROM bans');
     expect(bans.rows[0].n).toBe(0);
     victim.close();
