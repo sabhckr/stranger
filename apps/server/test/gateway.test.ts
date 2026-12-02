@@ -240,10 +240,16 @@ describe('WebSocket gateway (real Redis + Postgres)', () => {
 
   it('reports are stored, repeated reports auto-ban, and banned users are refused', async () => {
     const secret = baseTestEnv.IDENTITY_SECRET!;
-    const banApp = await startTestApp({ REPORT_AUTOBAN_THRESHOLD: '2', NODE_ID: 'node-b' });
+    // Reporters must come from distinct addresses to count as independent (see autoban.test.ts).
+    const banApp = await startTestApp({
+      REPORT_AUTOBAN_THRESHOLD: '2',
+      NODE_ID: 'node-b',
+      TRUST_PROXY: 'true',
+    });
+    const from = (ip: string) => ({ headers: { 'x-forwarded-for': ip } });
     try {
-      const offender = await TestClient.connect(banApp.port);
-      const r1 = await TestClient.connect(banApp.port);
+      const offender = await TestClient.connect(banApp.port, from('192.0.2.1'));
+      const r1 = await TestClient.connect(banApp.port, from('198.51.100.1'));
       await offender.hello();
       await r1.hello();
       await offender.find('text');
@@ -265,7 +271,7 @@ describe('WebSocket gateway (real Redis + Postgres)', () => {
       await r1.waitFor('idle');
       await offender.waitFor('partner_left');
 
-      const r2 = await TestClient.connect(banApp.port);
+      const r2 = await TestClient.connect(banApp.port, from('198.51.100.2'));
       await r2.hello();
       offender.send({ type: 'next' });
       await offender.waitFor('queued');
@@ -279,7 +285,10 @@ describe('WebSocket gateway (real Redis + Postgres)', () => {
       expect((await offender.closed).code).toBe(CloseCode.BANNED);
       expect((await r2.waitFor('partner_left')).reason).toBe('moderated');
 
-      const again = await TestClient.connect(banApp.port, { clientId: offender.clientId });
+      const again = await TestClient.connect(banApp.port, {
+        ...from('192.0.2.1'),
+        clientId: offender.clientId,
+      });
       again.send({
         type: 'hello',
         protocolVersion: PROTOCOL_VERSION,

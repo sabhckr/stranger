@@ -18,6 +18,9 @@
 Notes on free tiers: Render free web services sleep after inactivity (first request takes ~30 s) and the free
 Postgres is time-limited; upgrade before launch. Blueprint field names follow Render's current spec but were
 not applied from this machine (no Render account here), so review the first deploy in the Render dashboard.
+On Render the blueprint sets `TRUST_PROXY=true` with the default `TRUST_PROXY_HOPS=1`, i.e. the address
+Render's proxy appends last. Render does not document how many hops append to `X-Forwarded-For`; check one
+request's header on the first deploy and raise `TRUST_PROXY_HOPS` if the last entry is not the client.
 
 ## Share a test build from your own computer (Cloudflare quick tunnel)
 
@@ -81,7 +84,11 @@ docker compose -f infra/docker-compose.yml up -d --build
 
 - `web` listens on `${WEB_PORT:-8088}`; terminate TLS with Caddy/Traefik/nginx+certbot and forward to it
   (WebSocket upgrade must be forwarded — any modern proxy does this).
-- The server runs with `TRUST_PROXY=true` and reads `X-Forwarded-For` from nginx only.
+- The server runs with `TRUST_PROXY=true` and trusts only the right-most `TRUST_PROXY_HOPS` entries of
+  `X-Forwarded-For` (default 1); entries further left are client-supplied and ignored. Set it to the number
+  of proxies that append to the header: 1 when clients reach nginx directly, 2 when a TLS proxy such as
+  Caddy or Traefik in front of nginx also appends. Too low a value makes every user share the proxy's
+  address (and the per-IP connection cap); too high a value lets clients forge their address.
 - `coturn` uses `network_mode: host` because TURN needs real UDP ports (3478, 5349, relay range 49160–49200).
   Open those in the firewall. Mount certificates in `infra/coturn/turnserver.conf` to enable `turns:`.
 - Scale the server with `docker compose up -d --scale server=3`: matchmaking, presence and cross-node

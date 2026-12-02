@@ -88,7 +88,12 @@ describe('identity', () => {
   it('honours X-Forwarded-For only behind a trusted proxy', () => {
     const headers = { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' };
     expect(clientIpFrom(headers, '10.0.0.2', false)).toBe('10.0.0.2');
-    expect(clientIpFrom(headers, '10.0.0.2', true)).toBe('203.0.113.9');
+    // only the entry appended by the trusted proxy counts; the left-most one is client-supplied
+    expect(clientIpFrom(headers, '10.0.0.2', true)).toBe('10.0.0.1');
+    expect(clientIpFrom(headers, '10.0.0.2', true, 2)).toBe('203.0.113.9');
+    expect(clientIpFrom(headers, '10.0.0.2', true, 5)).toBe('203.0.113.9');
+    expect(clientIpFrom({ 'x-forwarded-for': ['1.1.1.1', '2.2.2.2'] }, 'x', true)).toBe('2.2.2.2');
+    expect(clientIpFrom({}, '10.0.0.2', true)).toBe('10.0.0.2');
     expect(safeEqual('abc', 'abc')).toBe(true);
     expect(safeEqual('abc', 'abd')).toBe(false);
     expect(safeEqual('abc', 'ab')).toBe(false);

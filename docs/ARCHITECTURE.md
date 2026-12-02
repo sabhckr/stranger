@@ -59,13 +59,13 @@ client and tests.
 
 ## Identity and privacy model
 
-| Datum                     | Where                                                   | Form                                                                     | Retention                            |
-| ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| Client ID (random UUID)   | browser localStorage, server memory                     | HMAC-SHA256 with `IDENTITY_SECRET` before any persistence                | until the user clears storage        |
-| IP address                | server memory / Redis                                   | daily-rotating HMAC for rate limits; stable HMAC only inside ban records | Redis keys expire ≤ 24 h             |
-| Chat messages             | never persisted                                         | relayed only                                                             | none                                 |
-| Report transcript excerpt | Postgres `reports`                                      | last ≤ 50 messages as seen by the reporter                               | `REPORT_RETENTION_DAYS` (default 90) |
-| Media                     | peer-to-peer (or TURN relay, which cannot decrypt SRTP) | —                                                                        | none                                 |
+| Datum                     | Where                                                   | Form                                                                                           | Retention                            |
+| ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Client ID (random UUID)   | browser localStorage, server memory                     | HMAC-SHA256 with `IDENTITY_SECRET` before any persistence                                      | until the user clears storage        |
+| IP address                | server memory / Redis                                   | daily-rotating HMAC for rate limits; stable HMAC in ban records and in reports (reporter only) | Redis keys expire ≤ 24 h             |
+| Chat messages             | never persisted                                         | relayed only                                                                                   | none                                 |
+| Report transcript excerpt | Postgres `reports`                                      | last ≤ 50 messages as seen by the reporter                                                     | `REPORT_RETENTION_DAYS` (default 90) |
+| Media                     | peer-to-peer (or TURN relay, which cannot decrypt SRTP) | —                                                                                              | none                                 |
 
 ## Scaling
 

@@ -65,6 +65,8 @@ export const EnvSchema = z
       .default(() => randomBytes(4).toString('hex')),
     PUBLIC_ORIGINS: list,
     TRUST_PROXY: bool,
+    /** Number of reverse proxies in front of the server that append to X-Forwarded-For. */
+    TRUST_PROXY_HOPS: int(1, 1, 10),
     REDIS_URL: z.string().default('redis://127.0.0.1:6379'),
     DATABASE_URL: z.string().default('postgres://localhost:5432/stranger'),
     IDENTITY_SECRET: z.string().min(16, 'IDENTITY_SECRET must be at least 16 characters'),

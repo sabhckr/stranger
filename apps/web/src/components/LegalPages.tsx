@@ -79,15 +79,17 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Your network address</strong>, hashed with a daily-rotating key, to limit abuse
-          (connection caps). A stable hash is stored only inside a ban record if you are banned.
+          (connection caps). A stable (non-rotating) hash is stored inside a ban record if you are
+          banned, and with any report you send, so that several reports from one person count once.
         </li>
         <li>
           <strong>Interests you type</strong>, used only while you wait for a match.
         </li>
         <li>
-          <strong>Reports</strong>: the reason, optional details, and (if you choose) the last
-          messages of the reported chat as you saw them. Reports are deleted after the retention
-          period configured by the operator (default 90 days).
+          <strong>Reports</strong>: the reason, optional details, (if you choose) the last messages
+          of the reported chat as you saw them, and the hashed network address of the person
+          reporting. Reports are deleted after the retention period configured by the operator
+          (default 90 days).
         </li>
       </ul>
       <h2>Cookies and tracking</h2>

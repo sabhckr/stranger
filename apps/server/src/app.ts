@@ -96,7 +96,11 @@ export async function buildApp(config: Config, log: Logger): Promise<App> {
 
   const fastify = Fastify({
     loggerInstance: log.child({ component: 'http' }) as unknown as FastifyBaseLogger,
-    trustProxy: config.TRUST_PROXY,
+    // Trust only the configured number of proxy hops (not `true`, which takes the left-most,
+    // client-supplied X-Forwarded-For entry) so req.ip matches clientIpFrom() in the gateway.
+    trustProxy: config.TRUST_PROXY
+      ? (_addr: string, hop: number) => hop < config.TRUST_PROXY_HOPS
+      : false,
     disableRequestLogging: config.isProduction,
     bodyLimit: 64 * 1024,
   });

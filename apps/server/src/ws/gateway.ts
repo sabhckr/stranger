@@ -149,7 +149,12 @@ export class Gateway {
 
   private async onConnection(ws: WebSocket, req: IncomingMessage): Promise<void> {
     const { config, log, redis, bans } = this.deps;
-    const ip = clientIpFrom(req.headers, req.socket.remoteAddress, config.TRUST_PROXY);
+    const ip = clientIpFrom(
+      req.headers,
+      req.socket.remoteAddress,
+      config.TRUST_PROXY,
+      config.TRUST_PROXY_HOPS,
+    );
     const session: Session = {
       id: randomUUID(),
       ws,
